@@ -13,6 +13,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- Test suite: each appraisal gemfile uses its own Redis database (and `flushdb` replaces `flushall`) so
+  `bundle exec appraisal rspec` can run gemfiles in parallel.
+
+### Upgrade notes
+- Upgrading an app that used sidekiq-scheduler for the heartbeat and now runs Sidekiq Enterprise: the heartbeat
+  is registered as an Enterprise periodic job, but the old `sidekiqbus_heartbeat` entry persists in Redis and can
+  keep firing alongside it (the heartbeat's lock prevents duplicate publishes). Remove it once with
+  `Sidekiq.remove_schedule('sidekiqbus_heartbeat')` and drop `sidekiq-scheduler` from your Gemfile.
+
 ## [3.2.0]
 
 Syncs the code with upstream `queue-bus/sidekiq-bus` (including its 2.0 and 3.0 releases and the unifying
