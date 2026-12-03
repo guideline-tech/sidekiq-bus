@@ -34,6 +34,10 @@ version numbering.
 - Requires queue-bus `>= 0.13.6`; adds `redis`, `base64` and `logger` as dependencies.
 - `POST /bus/unsubscribe` returns 404 unless the name is a registered bus application.
 - Includes `Sidekiq::Job` instead of the deprecated `Sidekiq::Worker` alias.
+- Upgrading an app that used sidekiq-scheduler for the heartbeat and now runs Sidekiq Enterprise: the heartbeat
+  is registered as an Enterprise periodic job, but the old `sidekiqbus_heartbeat` entry persists in Redis and can
+  keep firing alongside it (the heartbeat's lock prevents duplicate publishes). Remove it once with
+  `Sidekiq.remove_schedule('sidekiqbus_heartbeat')` and drop `sidekiq-scheduler` from your Gemfile.
 - Web UI reads the search query from `request.params`, and falls back to the Sidekiq 6.5 registration API when
   `Sidekiq::Web.configure` is unavailable.
 - Code style cleanup to satisfy rubocop; no behavior change.
