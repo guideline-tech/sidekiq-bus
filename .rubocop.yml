@@ -3,12 +3,19 @@ AllCops:
   ExtraDetails: true
   NewCops: enable
   SuggestExtensions: false
+  Exclude:
+    - "gemfiles/**/*"
+    - "vendor/**/*"
+    - "*.gemspec"
 
 Style/FrozenStringLiteralComment:
   Enabled: true
 
 Style/DateTime:
   Enabled: true
+
+Style/FormatStringToken:
+  EnforcedStyle: template
 
 Layout/LineLength:
   Max: 100

@@ -92,7 +92,7 @@ describe 'Sidekiq Integration' do
       if Sidekiq::VERSION < '4'
         Sidekiq::Scheduled::Poller.new.poll
       else
-        Sidekiq::Scheduled::Poller.new(Sidekiq).enqueue
+        Sidekiq::Scheduled::Poller.new(sidekiq_config).enqueue
       end
 
       val = QueueBus.redis { |redis| redis.lpop('queue:bus_incoming') }
@@ -103,7 +103,7 @@ describe 'Sidekiq Integration' do
         if Sidekiq::VERSION < '4'
           Sidekiq::Scheduled::Poller.new.poll
         else
-          Sidekiq::Scheduled::Poller.new(Sidekiq).enqueue
+          Sidekiq::Scheduled::Poller.new(sidekiq_config).enqueue
         end
 
         val = QueueBus.redis { |redis| redis.lpop('queue:bus_incoming') }

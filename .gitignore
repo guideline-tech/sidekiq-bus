@@ -3,3 +3,4 @@
 pkg/*
 .DS_Store
 /log/
+gemfiles/*.gemfile.lock

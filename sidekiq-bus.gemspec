@@ -30,8 +30,13 @@ Gem::Specification.new do |spec|
   spec.executables   = `git ls-files -- bin/*`.split("\n").map { |f| File.basename(f) }
   spec.require_paths = ['lib']
 
-  spec.add_dependency 'queue-bus', ['>= 0.7', '< 1']
-  spec.add_dependency 'sidekiq', ['>= 6.5', '< 8.0']
+  spec.add_dependency 'queue-bus', ['>= 0.13.6', '< 1']
+  spec.add_dependency 'redis', ['>= 4.0', '< 6.0']
+  spec.add_dependency 'sidekiq', ['>= 6.5', '< 9.0']
+  # sidekiq/web needs base64 (no longer a default gem as of Ruby 3.4) and, on Sidekiq 6.5,
+  # logger (no longer a default gem as of Ruby 4.0).
+  spec.add_dependency 'base64'
+  spec.add_dependency 'logger'
 
   spec.add_development_dependency 'rspec'
   spec.add_development_dependency 'rubocop'
