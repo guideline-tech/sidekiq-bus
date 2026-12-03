@@ -5,7 +5,7 @@ require 'queue-bus'
 require 'adapter/support'
 reset_test_adapter
 
-ENV['REDIS_URL'] ||= 'redis://localhost:6379/1'
+ENV['REDIS_URL'] ||= 'redis://localhost:6379/15'
 
 require 'fileutils'
 
@@ -16,10 +16,21 @@ FileUtils.touch(log_file)
 
 logger = Logger.new(File.open(log_file, 'a'))
 
-Sidekiq.logger = logger
+if Sidekiq.respond_to?(:default_configuration)
+  Sidekiq.default_configuration.logger = logger
+else
+  Sidekiq.logger = logger
+end
 QueueBus.logger = logger
 
-require 'sidekiq/testing'
+# Sidekiq 8.1 deprecates `require 'sidekiq/testing'` in favor of Sidekiq.testing!.
+if Sidekiq.respond_to?(:testing!)
+  Sidekiq.testing!(:fake)
+else
+  require 'sidekiq/testing'
+end
+# Sidekiq::Config#default_capsule needs this; Sidekiq only requires it from the CLI boot path.
+require 'sidekiq/capsule' if Sidekiq.respond_to?(:default_configuration)
 
 module QueueBus
   class Runner
@@ -48,6 +59,10 @@ module QueueBus
 
   class Runner2 < Runner
   end
+end
+
+def sidekiq_config
+  Sidekiq.respond_to?(:default_configuration) ? Sidekiq.default_configuration : Sidekiq
 end
 
 def test_sub(event_name, queue = 'default')

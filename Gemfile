@@ -1,5 +1,8 @@
 # frozen_string_literal: true
 
-source 'http://rubygems.org'
+source 'https://rubygems.org'
 
 gemspec
+
+gem 'appraisal2'
+gem 'json', '~> 2.21.2'

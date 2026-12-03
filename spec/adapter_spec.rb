@@ -18,11 +18,11 @@ describe 'adapter is set' do
     let(:config) { spy('Sidekiq') }
 
     around do |example|
-      old = Sidekiq.options[:lifecycle_events][:startup]
-      Sidekiq.options[:lifecycle_events][:startup] = []
+      old = sidekiq_config[:lifecycle_events][:startup]
+      sidekiq_config[:lifecycle_events][:startup] = []
       example.run
     ensure
-      Sidekiq.options[:lifecycle_events][:startup] = old
+      sidekiq_config[:lifecycle_events][:startup] = old
     end
 
     before do
@@ -63,7 +63,7 @@ describe 'adapter is set' do
         allow(Sidekiq::Scheduler.instance).to receive(:dynamic).and_return(true)
 
         # Simulate running startup events
-        Sidekiq.options[:lifecycle_events][:startup].each(&:call)
+        sidekiq_config[:lifecycle_events][:startup].each(&:call)
       end
 
       it_behaves_like 'a scheduled heartbeat'
@@ -74,7 +74,7 @@ describe 'adapter is set' do
         allow(Sidekiq::Scheduler.instance).to receive(:dynamic).and_return(false)
 
         # Simulate running startup events
-        Sidekiq.options[:lifecycle_events][:startup].each(&:call)
+        sidekiq_config[:lifecycle_events][:startup].each(&:call)
       end
 
       it_behaves_like 'a scheduled heartbeat'

@@ -4,6 +4,14 @@ require 'sidekiq/web'
 
 module SidekiqBus
   module Server
+    # The registered QueueBus::Application for name, or nil if there isn't one.
+    def self.registered_application(name)
+      return if name.to_s.strip.empty?
+
+      key = ::QueueBus::Application.normalize(name)
+      ::QueueBus::Application.all.find { |bus_app| bus_app.app_key == key }
+    end
+
     def self.registered(app)
       app.get('/bus') do
         # you can define @instance_variables for passing into template
@@ -11,8 +19,14 @@ module SidekiqBus
         erb File.read(File.join(File.dirname(__FILE__), 'server/views/bus.erb'))
       end
 
+      # Authorization is the host app's job: Sidekiq::Web has no per-user permissions, so it
+      # must be mounted behind authentication (see README). Here we only refuse names that
+      # are not registered bus applications.
       app.post '/bus/unsubscribe' do
-        ::QueueBus::Application.new(params[:name]).unsubscribe
+        bus_app = SidekiqBus::Server.registered_application(request.params['name'])
+        halt(404) unless bus_app
+
+        bus_app.unsubscribe
         redirect "#{root_path}bus"
       end
     end
@@ -155,6 +169,17 @@ module SidekiqBus
   end
 end
 
-Sidekiq::Web.register SidekiqBus::Server
-Sidekiq::Web.locales << File.expand_path("#{File.dirname(__FILE__)}/web/locales")
-Sidekiq::Web.tabs['Bus'] = 'bus'
+locales_dir = File.expand_path("#{File.dirname(__FILE__)}/web/locales")
+
+if Sidekiq::Web.respond_to?(:configure)
+  # Sidekiq 7+. Sidekiq 8 requires name/tab/index and deprecates Sidekiq::Web.register.
+  Sidekiq::Web.configure do |cfg|
+    cfg.register(SidekiqBus::Server, name: 'sidekiq_bus', tab: 'Bus', index: 'bus')
+    cfg.locales << locales_dir
+  end
+else
+  # Sidekiq 6.5
+  Sidekiq::Web.register SidekiqBus::Server
+  Sidekiq::Web.locales << locales_dir
+  Sidekiq::Web.tabs['Bus'] = 'bus'
+end
