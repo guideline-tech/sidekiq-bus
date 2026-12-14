@@ -5,4 +5,4 @@ source 'https://rubygems.org'
 gemspec
 
 gem 'appraisal2'
-gem 'json', '~> 3.2.0'
+gem 'json', '~> 3.3.0'
